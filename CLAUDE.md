@@ -137,19 +137,6 @@ Each container in `containers/<tool>/` has a `Dockerfile` and a `validate.sh` sc
 
 **`pipelines/editing/`** (older, BAM-based): Takes pre-aligned BAMs. Runs SPRINT, JACUSA2 (with explicit `jacusa2_pairs` config), REDItools2, DeepRED, editPredict, and REDInet. Differs structurally: samples map to BAM paths, not FASTQs; pairs for JACUSA2 are configured explicitly rather than derived from WGS sample detection.
 
-### editing_wgs Module Structure
-
-The `editing_wgs` Snakefile is split into modules included at the bottom:
-
-| Module | Responsibility |
-|---|---|
-| `Snakefile` | Global config, helper functions, `rule all`, module includes |
-| `preprocessing.smk` | `mark_duplicates` (Picard), `samtools_calmd` — shared RNA and WGS BAM cleanup |
-| `rna_processing.smk` | `star_genome_generate`, `star_align_rna` |
-| `wgs_processing.smk` | `bwa_mem_wgs`, `generate_dna_coverage`, `call_germline_variants` (BCFtools) |
-| `indexing.smk` | `samtools_faidx`, `bwa_index`, `samtools_index` — shared indexing rules |
-| `rna_editing.smk` | All editing callers: `jacusa2_dnarna`, `sprint_*`, `reditools_for_redinet`, `deepred_predict`, `editpredict_filter`, `redinet_classify` |
-
 ### Data Flow
 
 ```
@@ -178,10 +165,6 @@ External variants (.vcf.gz/.bed.gz)  →  JACUSA2 / editPredict (when WGS absent
 - **DeepRED/editPredict deactivated**: These are commented out in `rule all` in `Snakefile` as of the most recent commits due to unresolved container issues. The rules still exist in `rna_editing.smk`.
 - **Container resolution**: `container_for(tool)` checks `config["containers"][tool]` first, then falls back to `{SIF_DIR}/{tool}.sif`.
 - **WGS wildcard restriction**: `WGS_SAMPLE_PATTERN` is a regex alternation of WGS sample names. Rules that produce WGS-only outputs use this as a `wildcard_constraints` to prevent Snakemake from scheduling them for RNA-only samples.
-
-### Adapter Scripts
-
-`scripts/sprint_to_deepred_vcf.py` and `scripts/sprint_to_editpredict_positions.py` convert SPRINT's BED-like RES format to the VCF-like input DeepRED expects and the chromosome/locus TSV editPredict expects, respectively. Both are called from within their corresponding Snakemake rules via `REPO_ROOT`-relative paths.
 
 ### Singularity Images
 

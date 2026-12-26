@@ -1,3 +1,8 @@
+---
+name: beads-advanced
+description: Full bd (beads) CLI reference beyond `bd prime` - labels, gates, formulas and molecules, state, queries, batch operations, dependency graphs, swarms, merge slots, export/import, diagnostics and worktrees. Use when a bd task needs more than basic create, update and close.
+---
+
 # Beads Advanced: Full bd CLI Reference
 
 `bd prime` covers basic CRUD. This file covers the advanced features you need for forge pipeline integration and sophisticated workflow management.
